@@ -1,4 +1,5 @@
 @use "sass:map";
+
 $colors: (
   primary: #6366f1,
   primary-hover: #4f46e5,
@@ -14,8 +15,21 @@ $colors: (
   success: #22c55e
 );
 
+$breakpoints: (
+  xs: 480px,
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  xxl: 1536px
+);
+
 @function color($key) {
   @return map.get($colors, $key);
+}
+
+@function breakpoint($key) {
+  @return map.get($breakpoints, $key);
 }
 
 @mixin flex-center {
@@ -27,6 +41,11 @@ $colors: (
 @mixin flex-column {
   display: flex;
   flex-direction: column;
+}
+
+@mixin grid-center {
+  display: grid;
+  place-items: center;
 }
 
 @mixin card-shadow {
@@ -43,6 +62,12 @@ $colors: (
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+@mixin responsive($breakpoint) {
+  @media (max-width: $breakpoint) {
+    @content;
+  }
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -51,6 +76,15 @@ $colors: (
 
 html {
   scroll-behavior: smooth;
+  font-size: 16px;
+
+  @include responsive(breakpoint(lg)) {
+    font-size: 15px;
+  }
+
+  @include responsive(breakpoint(md)) {
+    font-size: 14px;
+  }
 }
 
 body {
@@ -59,14 +93,45 @@ body {
   color: color(text-primary);
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: hidden;
+  
   background-image: 
     radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 20%),
     radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 20%);
+  
+  &.menu-open {
+    overflow: hidden;
+  }
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+section {
+  padding: 5rem 1rem;
+  
+  @include responsive(breakpoint(md)) {
+    padding: 3rem 1rem;
+  }
+  
+  @include responsive(breakpoint(sm)) {
+    padding: 2rem 0.5rem;
+  }
 }
 
 h1, h2, h3, h4 {
   font-weight: 700;
   line-height: 1.2;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
 
 .header {
@@ -76,12 +141,16 @@ h1, h2, h3, h4 {
   @include glass-effect;
   
   &__nav {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 1rem 2rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 1rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    
+    @include responsive(breakpoint(md)) {
+      padding: 1rem;
+    }
   }
   
   &__logo {
@@ -90,6 +159,9 @@ h1, h2, h3, h4 {
     color: color(primary);
     text-decoration: none;
     @include hover-transition;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     
     &:hover {
       color: color(primary-hover);
@@ -100,9 +172,24 @@ h1, h2, h3, h4 {
   &__menu {
     display: flex;
     gap: 2rem;
+    align-items: center;
     
-    @media (max-width: 768px) {
-      display: none;
+    @include responsive(breakpoint(md)) {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 80%;
+      max-width: 300px;
+      height: 100vh;
+      background: color(dark-card);
+      @include flex-column;
+      padding: 5rem 2rem 2rem;
+      transition: right 0.3s ease-in-out;
+      box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+      
+      &.active {
+        right: 0;
+      }
     }
   }
   
@@ -110,21 +197,55 @@ h1, h2, h3, h4 {
     color: color(text-secondary);
     text-decoration: none;
     @include hover-transition;
-    position: relative;
+    font-weight: 500;
     
     &:hover {
       color: color(primary);
-      
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: -5px;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background: color(primary);
-        border-radius: 2px;
-      }
+    }
+    
+    @include responsive(breakpoint(md)) {
+      padding: 0.75rem 0;
+      font-size: 1.125rem;
+      border-bottom: 1px solid color(dark-border);
+      width: 100%;
+    }
+  }
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  z-index: 1001;
+  
+  @include responsive(breakpoint(md)) {
+    display: flex;
+  }
+  
+  span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: color(text-primary);
+    transition: all 0.3s ease;
+    border-radius: 2px;
+  }
+  
+  &.active {
+    span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    
+    span:nth-child(2) {
+      opacity: 0;
+    }
+    
+    span:nth-child(3) {
+      transform: rotate(-45deg) translate(7px, -6px);
     }
   }
 }
@@ -138,6 +259,11 @@ h1, h2, h3, h4 {
   position: relative;
   overflow: hidden;
   
+  @include responsive(breakpoint(md)) {
+    min-height: 70vh;
+    padding: 3rem 1rem;
+  }
+  
   &::before {
     content: '';
     position: absolute;
@@ -148,26 +274,30 @@ h1, h2, h3, h4 {
     top: -150px;
     right: -150px;
     border-radius: 50%;
+    
+    @include responsive(breakpoint(sm)) {
+      width: 200px;
+      height: 200px;
+      top: -100px;
+      right: -100px;
+    }
   }
   
   &__title {
-    font-size: 3.5rem;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
     margin-bottom: 1.5rem;
     background: linear-gradient(to right, color(primary), color(secondary));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    
-    @media (max-width: 768px) {
-      font-size: 2.5rem;
-    }
   }
   
   &__subtitle {
-    font-size: 1.25rem;
+    font-size: clamp(1rem, 2vw, 1.25rem);
     color: color(text-secondary);
     max-width: 600px;
     margin-bottom: 3rem;
+    padding: 0 1rem;
   }
   
   &__cta {
@@ -175,6 +305,16 @@ h1, h2, h3, h4 {
     gap: 1rem;
     flex-wrap: wrap;
     justify-content: center;
+    
+    @include responsive(breakpoint(sm)) {
+      flex-direction: column;
+      width: 100%;
+      max-width: 300px;
+      
+      .btn {
+        width: 100%;
+      }
+    }
   }
 }
 
@@ -208,15 +348,16 @@ h1, h2, h3, h4 {
       transform: translateY(-2px);
     }
   }
+  
+  @include responsive(breakpoint(sm)) {
+    padding: 0.875rem 1.5rem;
+    font-size: 0.95rem;
+  }
 }
 
 .features {
-  padding: 6rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  
   &__title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 4vw, 2.5rem);
     text-align: center;
     margin-bottom: 4rem;
     position: relative;
@@ -238,6 +379,13 @@ h1, h2, h3, h4 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    
+    @include responsive(breakpoint(sm)) {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
   }
 }
 
@@ -264,7 +412,6 @@ h1, h2, h3, h4 {
     height: 80px;
     @include flex-center;
     border-radius: 50%;
-    background: rgba(99, 102, 241, 0.1);
     
     &--client { background: rgba(99, 102, 241, 0.1); }
     &--automation { background: rgba(16, 185, 129, 0.1); }
@@ -280,25 +427,30 @@ h1, h2, h3, h4 {
   
   &__description {
     color: color(text-secondary);
+    font-size: 0.95rem;
   }
 }
 
 .advantages {
-  padding: 6rem 2rem;
   background: rgba(15, 23, 42, 0.5);
   
   &__title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 4vw, 2.5rem);
     text-align: center;
     margin-bottom: 4rem;
   }
   
   &__grid {
-    max-width: 1200px;
-    margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    
+    @include responsive(breakpoint(sm)) {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
   }
 }
 
@@ -344,12 +496,8 @@ h1, h2, h3, h4 {
 }
 
 .pricing {
-  padding: 6rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  
   &__title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 4vw, 2.5rem);
     text-align: center;
     margin-bottom: 4rem;
   }
@@ -358,17 +506,42 @@ h1, h2, h3, h4 {
     overflow-x: auto;
     border-radius: 1rem;
     @include card-shadow;
+    margin: 0 auto;
+    max-width: 1000px;
+    
+    &::-webkit-scrollbar {
+      height: 8px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: color(dark-border);
+      border-radius: 4px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: color(primary);
+      border-radius: 4px;
+    }
   }
   
   &__table {
     width: 100%;
     border-collapse: collapse;
     background: color(dark-card);
+    min-width: 600px;
+    
+    @include responsive(breakpoint(sm)) {
+      min-width: 500px;
+    }
     
     th, td {
       padding: 1.5rem;
       text-align: left;
       border-bottom: 1px solid color(dark-border);
+      
+      @include responsive(breakpoint(md)) {
+        padding: 1rem;
+      }
     }
     
     th {
@@ -409,11 +582,10 @@ h1, h2, h3, h4 {
 }
 
 .contact {
-  padding: 6rem 2rem;
   background: rgba(15, 23, 42, 0.5);
   
   &__title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 4vw, 2.5rem);
     text-align: center;
     margin-bottom: 4rem;
   }
@@ -430,6 +602,10 @@ h1, h2, h3, h4 {
     padding: 2.5rem;
     @include card-shadow;
     
+    @include responsive(breakpoint(sm)) {
+      padding: 1.5rem;
+    }
+    
     fieldset {
       border: none;
     }
@@ -440,11 +616,20 @@ h1, h2, h3, h4 {
       color: color(text-primary);
       margin-bottom: 2rem;
       padding: 0;
+      
+      @include responsive(breakpoint(sm)) {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+      }
     }
   }
   
   &__form__group {
     margin-bottom: 1.5rem;
+    
+    @include responsive(breakpoint(sm)) {
+      margin-bottom: 1rem;
+    }
   }
   
   &__form__label {
@@ -452,6 +637,7 @@ h1, h2, h3, h4 {
     margin-bottom: 0.5rem;
     color: color(text-secondary);
     font-weight: 500;
+    font-size: 0.95rem;
   }
   
   &__form__input,
@@ -474,6 +660,11 @@ h1, h2, h3, h4 {
     &:hover {
       border-color: color(primary);
     }
+    
+    @include responsive(breakpoint(sm)) {
+      padding: 0.75rem;
+      font-size: 0.95rem;
+    }
   }
   
   &__form__textarea {
@@ -490,12 +681,11 @@ h1, h2, h3, h4 {
 }
 
 .faq {
-  padding: 6rem 2rem;
   max-width: 800px;
   margin: 0 auto;
   
   &__title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 4vw, 2.5rem);
     text-align: center;
     margin-bottom: 4rem;
   }
@@ -536,6 +726,11 @@ h1, h2, h3, h4 {
       color: color(text-primary);
       @include hover-transition;
       
+      @include responsive(breakpoint(sm)) {
+        padding: 1rem 1.5rem 1rem 1rem;
+        font-size: 0.95rem;
+      }
+      
       &::after {
         content: '▼';
         position: absolute;
@@ -543,6 +738,7 @@ h1, h2, h3, h4 {
         top: 50%;
         transform: translateY(-50%);
         @include hover-transition;
+        font-size: 0.8rem;
       }
       
       &:hover {
@@ -554,6 +750,7 @@ h1, h2, h3, h4 {
       padding: 0 1.5rem 1.5rem;
       color: color(text-secondary);
       margin-top: 0.5rem;
+      font-size: 0.95rem;
     }
   }
 }
@@ -562,20 +759,27 @@ h1, h2, h3, h4 {
   padding: 3rem 2rem;
   background: rgba(15, 23, 42, 0.8);
   border-top: 1px solid color(dark-border);
+  text-align: center;
+  
+  @include responsive(breakpoint(sm)) {
+    padding: 2rem 1rem;
+  }
   
   &__copyright {
-    text-align: center;
     color: color(text-muted);
     margin-bottom: 1rem;
+    font-size: 0.95rem;
   }
   
   &__contact {
-    text-align: center;
+    color: color(text-secondary);
+    font-size: 0.95rem;
     
     a {
       color: color(primary);
       text-decoration: none;
       @include hover-transition;
+      font-weight: 500;
       
       &:hover {
         color: color(primary-hover);
@@ -585,43 +789,49 @@ h1, h2, h3, h4 {
   }
 }
 
-@media (max-width: 768px) {
-  .hero__title {
-    font-size: 2.5rem;
-  }
-  
-  .hero__subtitle {
-    font-size: 1.125rem;
-  }
-  
-  .features,
-  .advantages,
-  .pricing,
-  .contact,
-  .faq {
-    padding: 4rem 1rem;
-  }
-  
-  .contact__form {
-    padding: 1.5rem;
+.hide-on-mobile {
+  @include responsive(breakpoint(md)) {
+    display: none !important;
   }
 }
 
-@media (max-width: 480px) {
-  .hero__title {
-    font-size: 2rem;
+.show-on-mobile {
+  display: none !important;
+  
+  @include responsive(breakpoint(md)) {
+    display: flex !important;
+  }
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-1 { margin-top: 1rem; }
+.mt-2 { margin-top: 2rem; }
+.mb-1 { margin-bottom: 1rem; }
+.mb-2 { margin-bottom: 2rem; }
+
+@media print {
+  .header,
+  .hero__cta,
+  .contact__form,
+  .footer__contact a {
+    display: none;
   }
   
-  .hero__cta {
-    flex-direction: column;
-    align-items: stretch;
-    
-    .btn {
-      width: 100%;
-    }
+  body {
+    background: white;
+    color: black;
   }
   
-  .header__nav {
-    padding: 1rem;
+  .hero {
+    min-height: auto;
+    padding: 2rem 0;
+  }
+  
+  section {
+    break-inside: avoid;
+    padding: 2rem 0;
   }
 }
